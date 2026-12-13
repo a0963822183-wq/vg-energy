@@ -373,14 +373,18 @@ function layout(){
   const land=O.lay==='land'||(O.lay==='auto'&&innerWidth>innerHeight);
   app.classList.toggle('L',land);
   H.forEach((h,i)=>{
-    const r=h.getBoundingClientRect(),inn=h.firstElementChild;
+    const r=h.getBoundingClientRect(),inn=h.firstElementChild;if(!r.width||!r.height)return;
     let w=r.width,hh=r.height,rot=i===0?0:180;
     if(land){[w,hh]=[hh,w];rot=i===0?-90:90}
     Object.assign(inn.style,{width:w+'px',height:hh+'px',transform:`translate(-50%,-50%) rotate(${rot}deg)`});
     inn.classList.toggle('wide',w/hh>1.35);
   });
 }
-addEventListener('resize',layout);
+let lt=0;const relayout=()=>{layout();cancelAnimationFrame(lt);lt=requestAnimationFrame(()=>requestAnimationFrame(layout))};
+addEventListener('resize',relayout);addEventListener('orientationchange',()=>{relayout();setTimeout(layout,300);setTimeout(layout,800)});
+if(window.visualViewport)visualViewport.addEventListener('resize',relayout);
+try{matchMedia('(orientation:landscape)').addEventListener('change',relayout)}catch(e){}
+if(window.ResizeObserver){const ro=new ResizeObserver(()=>layout());ro.observe(app);H.forEach(h=>ro.observe(h))}
 
 if(S.ph==='dice'||S.ph==='choose'){S.ph='idle'}
 $('cont').hidden=S.ph!=='play';
